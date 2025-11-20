@@ -1,0 +1,38 @@
+--Creating Trigger to store the old values in temp table if anyone tries to update or delete the data in current table.
+
+CREATE OR REPLACE TRIGGER trg_emp_store_old
+AFTER UPDATE OR DELETE ON emp
+FOR EACH ROW
+BEGIN
+  INSERT INTO emp_old_values (
+    empno,
+    ename,
+    job,
+    mgr,
+    hiredate,
+    sal,
+    comm,
+    deptno,
+    action_type,
+    action_by,
+    action_ts
+  ) VALUES (
+    :OLD.empno,
+    :OLD.ename,
+    :OLD.job,
+    :OLD.mgr,
+    :OLD.hiredate,
+    :OLD.sal,
+    :OLD.comm,
+    :OLD.deptno,
+    CASE
+      WHEN UPDATING THEN 'UPDATE'
+      WHEN DELETING THEN 'DELETE'
+      ELSE 'UNKNOWN'
+    END,
+    SYS_CONTEXT('USERENV','SESSION_USER'),
+    SYSTIMESTAMP
+  );
+END;
+/
+
